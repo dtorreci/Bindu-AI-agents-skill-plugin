@@ -1,0 +1,17 @@
+{
+  "name": "bindu-sovereign-ai-fabric",
+  "version": "1.0.9",
+  "description": "Invariants, architecture skills, preflight audits, and deterministic guardrails for building, debugging, and deploying solutions on Bindu (Sovereign AI Fabric) without MCP.",
+  "author": {
+    "name": "Bindu Solutions"
+  },
+  "keywords": [
+    "bindu",
+    "sovereign-ai-fabric",
+    "mas",
+    "go",
+    "cel",
+    "edge",
+    "preflight"
+  ]
+}
