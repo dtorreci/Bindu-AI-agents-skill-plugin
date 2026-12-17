@@ -24,11 +24,12 @@ Run these steps in order before deploying changes to production or marking a tas
    ```
    *(Use `--base-dir` with `semantic-ai-reactor dry-run` so encrypted secrets in `accessControlConfig.brs` are preloaded to resolve `secret:<KEY>`.)*
 
-## Step 2 — Go Plugin & Gateway Tests
+## Step 2 — Go Plugin & Gateway Tests & Hardened Build
 
-For any BPR plugin or Go BFF gateway in the solution, verify pure Go build and race-free tests:
+For any BPR plugin or Go BFF gateway in the solution, verify pure Go build, race-free tests, and hardened release compilation (stripping symbols, DWARF tables, and local paths):
 ```bash
 go test -race ./...
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" ./...
 ```
 
 ## Step 3 — Security, ISO & Solution Doctor Audits
