@@ -1,0 +1,14 @@
+{
+  "name": "bindu-local-plugins",
+  "owner": {
+    "name": "Bindu Solutions"
+  },
+  "plugins": [
+    {
+      "name": "bindu-sovereign-ai-fabric",
+      "source": "./claude-plugin",
+      "description": "Invariants, architecture skills, preflight audits, and deterministic guardrails for Bindu (Sovereign AI Fabric 1.0.9+).",
+      "version": "1.0.9"
+    }
+  ]
+}

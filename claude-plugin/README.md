@@ -11,9 +11,20 @@ Plugin for **Claude Code (Claude CLI)** providing architectural invariants, pref
 - `skills/bindu-cli-and-debug/SKILL.md`: `bindu-studio` CLI & `POST /api/v1/messages/sql` diagnostics runbook.
 - `hooks/hooks.json` & `hooks/guard-bindu-db.sh`: `PreToolUse` hook on `Bash` blocking direct `sqlite3` / file access to `~/.bindu/**/runtime/data/*.db`.
 
-## Usage in Claude CLI
+## Instalación permanente en Claude CLI (sin `--plugin-dir`)
 
-Load the plugin for a session:
+El flag `--plugin-dir` solo aplica a la sesión actual. Para que Claude recuerde el plugin siempre, usa el marketplace local incluido en la raíz del repositorio (`../.claude-plugin/marketplace.json`).
+
+Dentro de `claude`:
+
+```text
+/plugin marketplace add /home/dtorreci/solutions/Agent-PlugIn
+/plugin install bindu-sovereign-ai-fabric@bindu-local-plugins
+```
+
+*(Elige ámbito **User** si lo quieres activo en todos tus proyectos.)*
+
+## Carga puntual por sesión
 
 ```bash
 claude --plugin-dir /home/dtorreci/solutions/Agent-PlugIn/claude-plugin

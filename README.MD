@@ -61,17 +61,22 @@ Asegúrate de que el script del hook tenga permisos de ejecución:
 chmod +x /home/dtorreci/solutions/Agent-PlugIn/claude-plugin/hooks/guard-bindu-db.sh
 ```
 
-### Instalación / Carga
+### Instalación permanente (para no usar `--plugin-dir` en cada sesión)
 
-**Opción A — Cargar directamente en una sesión:**
+`--plugin-dir` solo carga el plugin durante esa sesión. Para dejarlo instalado de forma permanente en Claude CLI, el repo incluye `.claude-plugin/marketplace.json`:
+
+1. Añade el marketplace local (una sola vez, dentro de `claude` o con `claude plugin`):
+   ```text
+   /plugin marketplace add /home/dtorreci/solutions/Agent-PlugIn
+   /plugin install bindu-sovereign-ai-fabric@bindu-local-plugins
+   ```
+   *(Elige ámbito **User** para tenerlo activo en todos tus proyectos, o **Local/Project** para un repositorio concreto.)*
+
+### Carga puntual por sesión
 
 ```bash
 claude --plugin-dir /home/dtorreci/solutions/Agent-PlugIn/claude-plugin
 ```
-
-**Opción B — Instalar desde Claude CLI:**
-
-Dentro de `claude`, usa el comando `/plugin` para añadir el directorio o repositorio como origen e instalar `bindu-sovereign-ai-fabric`.
 
 ### Cómo se usa
 
