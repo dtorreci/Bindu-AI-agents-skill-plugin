@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "bindu": {
+      "command": "./scripts/run-bindu-mcp.sh"
+    }
+  }
+}

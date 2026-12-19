@@ -1,14 +1,14 @@
 # Bindu Sovereign AI Fabric — OpenAI Codex CLI (`codex`) Plugin
 
-Plugin e instrucciones para **OpenAI Codex CLI** orientados a diseñar, validar y depurar soluciones MAS y plugins BPR sobre **Bindu (Sovereign AI Fabric 1.0.9+)**.
+Plugin e instrucciones para **OpenAI Codex CLI** orientados a diseñar, validar y depurar soluciones MAS, plugins BPR e integraciones MCP sobre **Bindu (Sovereign AI Fabric 1.0.10+)**.
 
 ## Structure
 
-- `.codex-plugin/plugin.json`: Manifiesto del plugin para Codex (`bindu-sovereign-ai-fabric`, v`1.0.9`).
-- `AGENTS.md`: Invariantes de Bindu (solo mecanismos oficiales sin acceso directo a SQLite, *"AI Perceives. Math Acts."*, Go stdlib + `bindunet/sdk`, retención acotada, SQL eficiente y Zero-Plaintext Wire Guarantee).
-- `skills/bindu-architecture/SKILL.md`: Arquitectura de 3 capas, contrato de cláusulas de Horn, reactores, plugins BPR y rutas locales a la documentación/SDK de Bindu 1.0.9.
-- `skills/bindu-preflight/SKILL.md`: Validación offline (`--dry-run`), `go test -race ./...`, `solution doctor`, `security audit`, `iso audit` y diagnóstico SQL.
-- `skills/bindu-cli-and-debug/SKILL.md`: Runbook de `bindu-studio` y `POST /api/v1/messages/sql`.
+- `.codex-plugin/plugin.json`: Manifiesto del plugin para Codex (`bindu-sovereign-ai-fabric`, v`1.0.10`).
+- `AGENTS.md`: Invariantes de Bindu (solo mecanismos oficiales sin acceso directo a SQLite, *"AI Perceives. Math Acts."*, Go stdlib + `bindunet/sdk`, retención acotada, SQL eficiente, Zero-Plaintext Wire Guarantee e invariantes MCP).
+- `skills/bindu-architecture/SKILL.md`: Arquitectura de 3 capas, contrato de cláusulas de Horn, reactores, plugins BPR, servidor MCP (`bindu-mcp-plugin`) y rutas locales a la documentación/SDK de Bindu 1.0.10 (`client-sdk/` Node.js + Python).
+- `skills/bindu-preflight/SKILL.md`: Validación offline (`--dry-run`, validadores MCP/Studio), `go test -race ./...`, `solution doctor`, `security audit`, `iso audit`, chequeos `mcp_server` y diagnóstico SQL.
+- `skills/bindu-cli-and-debug/SKILL.md`: Runbook de `bindu-studio`, `system-config mcp-server`, triage MCP y `POST /api/v1/messages/sql`.
 
 ## Instalación y uso en Codex CLI
 
@@ -21,6 +21,15 @@ mkdir -p ~/.codex ~/.agents/skills
 cp /home/dtorreci/solutions/Agent-PlugIn/codex-plugin/AGENTS.md ~/.codex/AGENTS.md
 cp -r /home/dtorreci/solutions/Agent-PlugIn/codex-plugin/skills/* ~/.agents/skills/
 ```
+
+Y añade el servidor MCP design-time (`bindu-mcp-plugin --mcp-stdio`) usando el lanzador portable `scripts/run-bindu-mcp.sh` en `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.bindu]
+command = "/home/dtorreci/solutions/Agent-PlugIn/codex-plugin/scripts/run-bindu-mcp.sh"
+```
+
+*(El lanzador busca `bindu-mcp-plugin` en `BINDU_MCP_PLUGIN`, `BINDU_ROOT`, `BINDU_HOME`, `PATH`, directorios vecinos de `bindu-studio`, `BINDU_CONFIG_PATH`, `$HOME/.bindu/root`, `/opt/bindu/root`, `/usr/local/bindu/root`, `/var/lib/bindu/root` y `/srv/bindu/root`, eligiendo la versión más reciente.)*
 
 ### Opción B — Por proyecto o vía plugin
 

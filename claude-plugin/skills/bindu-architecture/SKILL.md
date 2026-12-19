@@ -3,17 +3,18 @@ name: bindu-architecture
 description: >-
   Use when designing, explaining, or building a Bindu (Sovereign AI Fabric)
   Multi-Agent System (MAS) solution, message types, CEL/AI/REST reactors, BPR
-  Go plugins, dashboards, or web/mobile clients (Bindu 1.0.9+).
+  Go plugins, MCP server integrations, dashboards, or web/mobile clients (Bindu 1.0.10+).
 ---
 
 # Bindu (Sovereign AI Fabric) — Architecture & Authoring Guide
 
-Bindu (version **1.0.9+**) is a deterministic, event-driven Semantic Event Processing Network (SEPN) for industrial and edge Multi-Agent Systems (MAS).
+Bindu (version **1.0.10+**) is a deterministic, event-driven Semantic Event Processing Network (SEPN) for industrial and edge Multi-Agent Systems (MAS).
 
-> **Local Reference Docs & SDK (Bindu 1.0.9):**
-> - Docs corpus: `~/.bindu/root/releases/1.0.9/public/console/docs/` (start with `BINDU.md`, `llms.txt`, `What Bindu Means to an AI Agent.md`)
-> - Go SDK: `~/.bindu/root/releases/1.0.9/sdk/`
-> - Web BFF SDK: `~/.bindu/root/releases/1.0.9/public/console/docs/web-client-sdk/` (`BinduClient.js` with `requestReply()` for multi-user isolation)
+> **Local Reference Docs & SDK (Bindu 1.0.10):**
+> - Default root: `${BINDU_ROOT:-~/.bindu/root}` (also check `/opt/bindu/root` or `BINDU_HOME` if not installed under `$HOME`)
+> - Docs corpus: `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.10/public/console/docs/` (start with `BINDU.md`, `llms.txt`, `What Bindu Means to an AI Agent.md`, `system_mcp_bpr_user_guide.md`; remote fallback if no local install: `https://bindu-net.web.app/llms-full.txt`)
+> - Go SDK: `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.10/sdk/`
+> - Leaf Client SDKs (Node.js & Python): `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.10/public/console/docs/client-sdk/` (`BinduClient.js` / `BinduClient` & `AsyncBinduClient` with `requestReply()` / `request_reply()` for multi-user isolation)
 
 ## 1. The 3-Layer Separation (`Semantics -> Runtime -> Operations`)
 
@@ -51,5 +52,14 @@ Bindu (version **1.0.9+**) is a deterministic, event-driven Semantic Event Proce
 ## 4. Clients & Secrets
 
 - **Secrets:** Store via `bindu-studio secrets set <KEY> --stdin --yes`; reference via `"secret:KEY"` or `secret('KEY')`.
-- **Web BFF:** Use `BinduClient.js` (`requestReply()` isolating by `$correlation_id` / `case_id`), support `--public-readonly`, strict CSP (`script-src 'self'`), and SRI SHA-384 hashes.
+- **Web BFF / Backend Services:** Use `client-sdk/` (zero-dependency Node.js `BinduClient.js` or Python `BinduClient` / `AsyncBinduClient` with `requestReply()` / `request_reply()` isolating by `$correlation_id` / `case_id`), support `--public-readonly`, strict CSP (`script-src 'self'`), and SRI SHA-384 hashes.
 - **Mobile/Handheld:** Never embed `bindu-node` on Android/iOS; connect strictly as Leaf Clients over MQTT TLS/mTLS.
+
+## 5. MCP Server (`bindu-mcp-plugin`, Bindu 1.0.10+)
+
+- **Root-Only System BPR Plugin (`allowedRoles: ["root"]`):** Conditionally spawned by `bindu-root` when `mcp_server.enabled: true` in `binduConfig.json` (disabled by default; never runs on `bindu-node`).
+- **Dual Mode:**
+  - **Runtime (Streamable HTTP + HTTPS + EdDSA JWT):** Exposes bounded `v_messages` Resources (`LIMIT <= 100`, wrapped in `untrusted_physical_data` against indirect prompt injection), read-only query tools, and CEL-guarded proposal tools (`MCPIntentProposal` -> `CELReactor` -> `MCPActionVerdict` [`accepted | clamped | rejected`] or `ErrorEvent` with `$correlation_id` & `idempotency_key` deduplication).
+  - **Design-Time (`--mcp-stdio`):** Exposes offline `bindu-studio` validators (`validate_message_types`, `cel_reactor_validate`, `cel_reactor_dry_run`, `semantic_reactor_dry_run`, `solution_validate`) and `bindu://docs/BINDU.md` to AI coding assistants without starting `bindu-root`.
+- **Security Boundary:** Never accesses SQLite directly (uses `ctx.QueryReadOnly`); never reuses internal mesh CA (`runtime/tls/ca.crt`) as external `tls.client_ca_file`; opt-in `subscriptions` (`MCPResourceSignal`) consume only terminal post-CEL `MessageType` signals.
+- **Reference Tutorial:** `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.10/public/console/docs/mcp-server/tutorial-guide.md` (includes `simulate_mcp_agent.go` for Ollama/mock hosts).

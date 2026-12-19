@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "bindu": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/scripts/run-bindu-mcp.sh"
+    }
+  }
+}
