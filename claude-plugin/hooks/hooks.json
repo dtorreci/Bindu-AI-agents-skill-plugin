@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/guard-bindu-db.sh",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/guard-bindu-db.sh\"",
             "timeout": 5
           }
         ]

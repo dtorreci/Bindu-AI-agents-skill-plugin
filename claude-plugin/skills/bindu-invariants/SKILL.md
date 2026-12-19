@@ -1,3 +1,13 @@
+---
+name: bindu-invariants
+description: >-
+  Mandatory invariants and rules for any work on Bindu (Sovereign AI Fabric,
+  1.0.10+): official mechanisms only (no direct SQLite, internal runtime JSONs,
+  or ad-hoc MQTT), "AI Perceives. Math Acts.", pure Go stdlib + bindunet/sdk,
+  bounded ledger/retention, efficient SQL, Zero-Plaintext Wire Guarantee, MCP
+  security boundaries, and validation-first discipline.
+---
+
 # Bindu (Sovereign AI Fabric) — Agent Invariants
 
 These rules apply to any solution or plugin built on **Bindu — Sovereign AI Fabric** (do not confuse with unrelated homonymous projects such as `GetBindu/Bindu`).

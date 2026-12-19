@@ -6,7 +6,7 @@ Plugin for **Claude Code (Claude CLI)** providing architectural invariants, pref
 
 - `.claude-plugin/plugin.json`: Claude Code plugin manifest (`bindu-sovereign-ai-fabric`, v`1.0.10`).
 - `.mcp.json`: Design-time MCP server (`bindu-mcp-plugin --mcp-stdio`) exposing offline `bindu-studio` validators and `bindu://docs/BINDU.md`.
-- `CLAUDE.md`: Mandatory invariants (official mechanisms only, *"AI Perceives. Math Acts."*, pure Go stdlib + `bindunet/sdk`, bounded ledger, efficient SQL, Zero-Plaintext Wire Guarantee, MCP security boundaries).
+- `skills/bindu-invariants/SKILL.md`: Mandatory invariants (official mechanisms only, *"AI Perceives. Math Acts."*, pure Go stdlib + `bindunet/sdk`, bounded ledger, efficient SQL, Zero-Plaintext Wire Guarantee, MCP security boundaries).
 - `skills/bindu-architecture/SKILL.md`: 3-layer architecture, Horn clause contract, reactors, BPR plugins, MCP server (`bindu-mcp-plugin`), retention/routing, and local Bindu 1.0.10 docs/SDK pointers (`client-sdk/` Node.js + Python).
 - `skills/bindu-preflight/SKILL.md`: Pre-deployment dry-run, MCP/Studio validators, `go test -race ./...`, `security audit`, `iso audit`, `solution doctor`, and SQL volume/lag checks.
 - `skills/bindu-cli-and-debug/SKILL.md`: `bindu-studio` CLI, `system-config mcp-server`, MCP error triage, and `POST /api/v1/messages/sql` diagnostics runbook.
