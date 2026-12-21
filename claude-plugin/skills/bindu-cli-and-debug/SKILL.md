@@ -8,7 +8,7 @@ description: >-
 
 # Bindu CLI & Diagnostics Runbook
 
-Use this workflow to inspect or debug any Bindu 1.0.10+ runtime safely through official mechanisms.
+Use this workflow to inspect or debug any Bindu 1.0.15+ runtime safely through official mechanisms.
 
 ## 1. Check Version, Lifecycle & Mesh Health
 
@@ -31,7 +31,7 @@ bindu-studio query --sql 'SELECT "$id", "$type", "$producer", "$when" FROM v_mes
 
 Or via `curl` against `POST /api/v1/messages/sql` (request `--auth` credentials from the user if protected and not provided).
 
-## 3. Inspect Errors, Samples & Reactors
+## 3. Inspect Errors, Samples, Profiling & Reactors
 
 ```bash
 bindu-studio error-event list --limit 20
@@ -40,6 +40,17 @@ bindu-studio plugin list
 bindu-studio cel-reactor list
 bindu-studio semantic-ai-reactor list
 bindu-studio rest-reactor list
+
+# Unified reactor profiling & sharding diagnostics (1.0.15+)
+bindu-studio reactors profile --solution <solution-id> --json --auth user:pass
+bindu-studio cel-reactor profile --solution <solution-id> --json --auth user:pass
+bindu-studio semantic-ai-reactor profile --range 24h --include-samples --json --auth user:pass
+bindu-studio rest-reactor profile --range 24h --include-samples --json --auth user:pass
+
+# Deterministic reactor & execution engine advisors (1.0.15+)
+bindu-studio reactors advise --solution-file ./solution.json --smoke-plan --json
+bindu-studio system-config execution advise --json
+bindu-studio system-config execution advise --apply --yes
 ```
 
 ## 4. Secrets, Access Control & System Config
@@ -49,17 +60,22 @@ bindu-studio rest-reactor list
 - **Time / NTP:** `config.time.ntp_server` is deprecated and ignored by Bindu 1.0.8+; host OS `chrony` / `systemd-timesyncd` manages time sync.
 - **Restarting cleanly:** check `bindu-studio config-state` and restart via `bindu-studio reset-bindu` (never `kill -9` unless hung).
 
-## 5. MCP Server (`bindu-mcp-plugin`, 1.0.10+)
+## 5. MCP Server (`bindu-mcp-plugin`, 1.0.10+ / 1.0.12 `MCPServerSet` / 1.0.15 Observability)
 
-`bindu-mcp-plugin` is a **root-only** System BPR plugin (`enabled: false` by default). Configure and inspect it strictly through `bindu-studio`:
+`bindu-mcp-plugin` is a **root-only** System BPR plugin (`enabled: false` by default). Configure host/TLS/clients via `bindu-studio system-config mcp-server` and semantic resources/tools/subscriptions via `bindu-studio mcp-server` (`MCPServerSet`):
+
+In addition to `query_recent_events`, `list_error_events`, and `explain_correlation`, runtime MCP agents with `mcp:resources:read` can invoke `get_reactor_profile`, `run_doctor_benchmark`, `get_solution_doctor`, `run_advisor`, and `run_iso_audit` (`run_advisor` and `run_iso_audit` also work offline in `--mcp-stdio` mode).
 
 ```bash
-# Inspect effective mcp_server configuration
+# Inspect effective mcp_server host/TLS/auth configuration
 bindu-studio system-config mcp-server show
 
-# Inspect authorized external MCP clients and exposed tools
+# Inspect authorized external MCP clients
 bindu-studio system-config mcp-server clients list
-bindu-studio system-config mcp-server tools list
+
+# Inspect or validate declarative MCPServerSet (resources, exposed_tools, subscriptions)
+bindu-studio mcp-server show --auth user:pass
+bindu-studio mcp-server validate --file ./poc_mcp_server.json --message-types ./poc_message_types.json
 
 # Validate binduConfig.json after any mcp-server change
 bindu-studio system-config validate

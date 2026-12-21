@@ -127,6 +127,8 @@ import json, subprocess, sys
 expected = {
     "cel_reactor_dry_run",
     "cel_reactor_validate",
+    "run_advisor",
+    "run_iso_audit",
     "semantic_reactor_dry_run",
     "solution_validate",
     "validate_message_types",
@@ -160,9 +162,9 @@ finally:
 sys.exit(0 if expected.issubset(found) else 1)
 PY
     then
-      ok "$plugin launcher serves all 5 MCP tools"
+      ok "$plugin launcher serves all 7 MCP tools"
     else
-      fail "$plugin launcher did not return expected 5 MCP tools"
+      fail "$plugin launcher did not return expected 7 MCP tools"
     fi
   else
     printf 'SKIP: %s MCP live test (Bindu not found in default paths)\n' "$plugin"

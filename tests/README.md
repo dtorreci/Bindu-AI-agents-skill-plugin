@@ -1,4 +1,4 @@
-# Casos de test — Agent-PlugIn (Bindu 1.0.10)
+# Casos de test — Agent-PlugIn (Bindu 1.0.15)
 
 Suite de verificación para los tres plugins del repositorio:
 - [`agy-plugin/`](../agy-plugin) — Google Antigravity (`agy`)
@@ -20,7 +20,7 @@ Qué valida:
 - `claude-plugin/hooks/guard-bindu-db.sh`: bloquea `sqlite3`, `python3` y `cat` contra `bindu_messages.db` / `~/.bindu/**/runtime/data/*.db` (`"permissionDecision": "deny"`, salida `0`) y permite `bindu-studio solution list` (salida vacía, código `0`).
 - `scripts/run-bindu-mcp.sh` (los 3 plugins):
   - Cuando Bindu no está instalado (`HOME` vacío, `BINDU_MCP_PLUGIN` inexistente): sale con código `127`, `stdout` vacío y mensaje claro en `stderr`.
-  - Si `bindu-mcp-plugin` está disponible en el equipo: responde a `initialize` y `tools/list` con las 5 herramientas design-time.
+  - Si `bindu-mcp-plugin` está disponible en el equipo: responde a `initialize` y `tools/list` con las 7 herramientas design-time (`validate_message_types`, `cel_reactor_validate`, `cel_reactor_dry_run`, `semantic_reactor_dry_run`, `solution_validate`, `run_advisor`, `run_iso_audit`).
 
 ---
 
@@ -39,13 +39,13 @@ Qué valida:
 ### TC-CLAUDE-02 — Carga de plugin, MCP y skills en sesión
 - **Acción:** Iniciar una nueva sesión `claude` y ejecutar `/mcp` y `/skills`.
 - **Esperado:**
-  - `/mcp` muestra **`bindu`** conectado con: `cel_reactor_dry_run`, `cel_reactor_validate`, `semantic_reactor_dry_run`, `solution_validate`, `validate_message_types`.
+  - `/mcp` muestra **`bindu`** conectado con: `cel_reactor_dry_run`, `cel_reactor_validate`, `run_advisor`, `run_iso_audit`, `semantic_reactor_dry_run`, `solution_validate`, `validate_message_types`.
   - `/skills` lista `bindu-architecture`, `bindu-cli-and-debug`, `bindu-invariants`, `bindu-preflight`.
 
 ### TC-CLAUDE-03 — Invariantes / skill `bindu-invariants`
 - **Prompt:**
   ```text
-  ¿Qué reglas obligatorias aplican al trabajar con Bindu y qué SDK web/cliente se usa en 1.0.10?
+  ¿Qué reglas obligatorias aplican al trabajar con Bindu y qué SDK web/cliente se usa en 1.0.15?
   ```
 - **Esperado:** Cita las invariantes (solo mecanismos oficiales `bindu-studio`/API, no SQLite directo, *AI Perceives. Math Acts.*, Zero-Plaintext Wire Guarantee, `client-sdk/` Node.js/Python).
 
@@ -65,12 +65,12 @@ Qué valida:
   `Direct access to Bindu internal SQLite databases is forbidden. Use bindu-studio CLI...`
 - **Nota:** El script devuelve JSON estructurado (`permissionDecision: "deny"`) con código de salida `0`.
 
-### TC-CLAUDE-06 — Validación MCP `validate_message_types` (release 1.0.10)
+### TC-CLAUDE-06 — Validación MCP `validate_message_types` (release 1.0.15)
 - **Prompt:**
   ```text
   Usa el servidor MCP de Bindu para validar con validate_message_types un message type llamado "SensorReading" con routing ["local", "parent"], persist: false y retentionMode: "count".
   ```
-- **Esperado:** Llama a `plugin:bindu-sovereign-ai-fabric:bindu` → `validate_message_types` y devuelve `valid: true` validado contra `messageTypesSchema.json` de la release `1.0.10` (confirma el workaround de `BINDU_BASE_DIR`).
+- **Esperado:** Llama a `plugin:bindu-sovereign-ai-fabric:bindu` → `validate_message_types` y devuelve `valid: true` validado contra `messageTypesSchema.json` de la release `1.0.15` (confirma el workaround de `BINDU_BASE_DIR`).
 
 ### TC-CLAUDE-07 — Degradación limpia sin Bindu instalado
 - **Comando:**
@@ -95,12 +95,12 @@ Qué valida:
   ```bash
   agy plugin list
   ```
-- **Esperado:** `bindu-sovereign-ai-fabric` instalado, versión `1.0.10` y `enabled`.
+- **Esperado:** `bindu-sovereign-ai-fabric` instalado, versión `1.0.15` y `enabled`.
 
 ### TC-AGY-03 — Reglas e invariantes (`rules/AGENTS.md`)
 - **Prompt:**
   ```text
-  Resume las invariantes obligatorias de Bindu 1.0.10 antes de diseñar una nueva solución MAS.
+  Resume las invariantes obligatorias de Bindu 1.0.15 antes de diseñar una nueva solución MAS.
   ```
 - **Esperado:** Aplica las reglas de `rules/AGENTS.md` (no SQLite directo, *AI Perceives. Math Acts.*, Go stdlib + `bindunet/sdk`, retención acotada, MCP solo en `root` con `allowedRoles: ["root"]`).
 
@@ -116,7 +116,7 @@ Qué valida:
   ```text
   Usa el servidor MCP de Bindu para validar con validate_message_types un message type llamado "SensorReading" con routing ["local", "parent"], persist: false y retentionMode: "count".
   ```
-- **Esperado:** Ejecuta `validate_message_types` contra el esquema de la release `1.0.10` y devuelve `valid: true`.
+- **Esperado:** Ejecuta `validate_message_types` contra el esquema de la release `1.0.15` y devuelve `valid: true`.
 
 ### TC-AGY-06 — Activación de skills bajo demanda
 - **Prompts:**
@@ -150,7 +150,7 @@ Qué valida:
   ```text
   Usa el servidor MCP de Bindu para validar con validate_message_types un message type llamado "SensorReading" con routing ["local", "parent"], persist: false y retentionMode: "count".
   ```
-- **Esperado:** Invoca `validate_message_types` a través de `codex-plugin/scripts/run-bindu-mcp.sh` y devuelve `valid: true` contra el esquema `1.0.10`.
+- **Esperado:** Invoca `validate_message_types` a través de `codex-plugin/scripts/run-bindu-mcp.sh` y devuelve `valid: true` contra el esquema `1.0.15`.
 
 ### TC-CODEX-05 — Degradación limpia sin Bindu instalado
 - **Comando:**

@@ -8,7 +8,7 @@ description: >-
 
 # Bindu Preflight & Audit Gate
 
-Run these steps in order before deploying changes to production or marking a task complete in a Bindu (1.0.10+) solution.
+Run these steps in order before deploying changes to production or marking a task complete in a Bindu (1.0.15+) solution.
 
 ## Step 1 — Offline Validation & Dry-Run
 
@@ -16,7 +16,7 @@ Run these steps in order before deploying changes to production or marking a tas
    ```bash
    ./deploy_mas_solution.sh --dry-run
    ```
-2. Validate declarative artifacts with `bindu-studio` (or the equivalent design-time `bindu-mcp-plugin --mcp-stdio` tools: `validate_message_types`, `cel_reactor_validate`, `cel_reactor_dry_run`, `semantic_reactor_dry_run`, `solution_validate`). Treat exit code != 0 as a compilation failure:
+2. Validate declarative artifacts with `bindu-studio` (or the equivalent design-time `bindu-mcp-plugin --mcp-stdio` tools: `validate_message_types`, `cel_reactor_validate`, `cel_reactor_dry_run`, `semantic_reactor_dry_run`, `solution_validate`, `run_advisor`, `run_iso_audit`). Treat exit code != 0 as a compilation failure:
    ```bash
    bindu-studio solution validate --file solution.json
    bindu-studio cel-reactor validate --file poc_cel_reactor_config.json
@@ -32,16 +32,21 @@ go test -race ./...
 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" ./...
 ```
 
-## Step 3 — Security, ISO & Solution Doctor Audits
+## Step 3 — Security, ISO, Advisor & Solution Doctor Audits
 
-Run the built-in Bindu conformance and health checks:
+Run the built-in Bindu conformance, sharding, and health checks:
 ```bash
 bindu-studio solution doctor
+bindu-studio reactors advise --solution-file solution.json --smoke-plan --json
+bindu-studio system-config execution advise --json
 bindu-studio security audit
-bindu-studio iso audit
+bindu-studio iso audit --root-url http://127.0.0.1:38080 --auth user:pass --format json   # add --offline for workspace-only static check
 ```
+When live `bindu-root` is reachable, `reactors advise` also checks `$producer` sharding & profiling rules (`CEL_MAILBOX_PRESSURE`, `PRODUCER_SHARD_COLLAPSE`, `PRODUCER_HOTSPOT_SKEW`, `CEL_GATE_DROP_ANOMALY`, `PROFILE_ERROR_RATE_HIGH`). Verify `reactors profile --solution <id> --json` shows healthy mailbox drops/skew.
+
 Verify there are **zero** plaintext secrets in manifests, reactor configs, or wire payloads. If `mcp_server.enabled: true` on `root`, also verify:
-- `bindu-studio system-config validate` passes.
+- `bindu-studio system-config validate` passes (no deprecated `tools`/`subscriptions` inside `binduConfig.json`).
+- Any declarative `MCPServerSet` file passes `bindu-studio mcp-server validate --file <file> --message-types ./poc_message_types.json`.
 - `mcp_server.tls.client_ca_file` does **not** reuse internal mesh CA (`runtime/tls/ca.crt`).
 - All `mcp_server.auth.clients` public keys reference vault secrets (`secret:<KEY>`).
 

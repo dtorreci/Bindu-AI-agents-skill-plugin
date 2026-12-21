@@ -1,6 +1,6 @@
 {
   "name": "bindu-sovereign-ai-fabric",
-  "version": "1.0.10",
-  "description": "Invariants, architecture skills, MCP design-time server guidance, and preflight audit workflows for building, debugging, and deploying solutions on Bindu (Sovereign AI Fabric 1.0.10+).",
+  "version": "1.0.15",
+  "description": "Invariants, architecture skills, MCP design-time server guidance, and preflight audit workflows for building, debugging, and deploying solutions on Bindu (Sovereign AI Fabric 1.0.15+).",
   "skills": "./skills/"
 }

@@ -7,8 +7,8 @@
     {
       "name": "bindu-sovereign-ai-fabric",
       "source": "./claude-plugin",
-      "description": "Invariants, architecture skills, preflight audits, MCP design-time server (bindu-mcp-plugin --mcp-stdio), and deterministic guardrails for Bindu (Sovereign AI Fabric 1.0.10+).",
-      "version": "1.0.10"
+      "description": "Invariants, architecture skills, preflight audits, MCP design-time server (bindu-mcp-plugin --mcp-stdio), and deterministic guardrails for Bindu (Sovereign AI Fabric 1.0.15+).",
+      "version": "1.0.15"
     }
   ]
 }

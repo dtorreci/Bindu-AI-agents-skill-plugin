@@ -8,21 +8,22 @@ description: >-
 
 # Bindu (Sovereign AI Fabric) — Architecture & Authoring Guide
 
-Bindu (version **1.0.10+**) is a deterministic, event-driven Semantic Event Processing Network (SEPN) for industrial and edge Multi-Agent Systems (MAS).
+Bindu (version **1.0.15+**) is a deterministic, event-driven Semantic Event Processing Network (SEPN) for industrial and edge Multi-Agent Systems (MAS).
 
-> **Local Reference Docs & SDK (Bindu 1.0.10):**
+> **Local Reference Docs & SDK (Bindu 1.0.15):**
 > - Default root: `${BINDU_ROOT:-~/.bindu/root}` (also check `/opt/bindu/root` or `BINDU_HOME` if not installed under `$HOME`)
-> - Docs corpus: `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.10/public/console/docs/` (start with `BINDU.md`, `llms.txt`, `What Bindu Means to an AI Agent.md`, `system_mcp_bpr_user_guide.md`; remote fallback if no local install: `https://bindu-net.web.app/llms-full.txt`)
-> - Go SDK: `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.10/sdk/`
-> - Leaf Client SDKs (Node.js & Python): `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.10/public/console/docs/client-sdk/` (`BinduClient.js` / `BinduClient` & `AsyncBinduClient` with `requestReply()` / `request_reply()` for multi-user isolation)
+> - Docs corpus: `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.15/public/console/docs/` (start with `BINDU.md`, `llms.txt`, `What Bindu Means to an AI Agent.md`, `system_mcp_bpr_user_guide.md`; remote fallback if no local install: `https://bindu-net.web.app/llms-full.txt`)
+> - Go SDK: `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.15/sdk/`
+> - Leaf Client SDKs (Node.js & Python): `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.15/public/console/docs/client-sdk/` (`BinduClient.js` / `BinduClient` & `AsyncBinduClient` with `requestReply()` / `request_reply()` for multi-user isolation)
 
 ## 1. The 3-Layer Separation (`Semantics -> Runtime -> Operations`)
 
 1. **Semantics (Declarative Intention):** Message Types (`poc_message_types.json`), schemas, routing/retention policies, dashboards (`poc_dashboards.json`), and MAS bundles (`solution.json` / `.bundle.json`). Semantics never executes code.
 2. **Runtime (Enforced Execution):**
-   - **CEL Reactors (`CELReactorSet`):** Sub-microsecond in-process Google CEL Horn clause deduction (`P1 && P2 -> Q`).
+   - **CEL Reactors (`CELReactorSet`):** Sub-microsecond in-process Google CEL Horn clause deduction (`P1 && P2 -> Q`). Runs on per-`$producer` sharded actor workers (default `0=auto`: `GOMAXPROCS` clamped `[2..32]`, minimum `4` on `root`; manual override `1..64` via `bindu-studio system-config execution set --cel-worker-shards <1..64>` or `system-config execution advise`).
    - **Semantic AI Reactors (`AISemanticReactorSet`):** Bounded SLM/LLM inference (Ollama, OpenAI, Anthropic `/v1/messages` with `x-api-key` and `tool_use`). Supports `max_tokens`, `temperature`, `reasoning_effort`, `disable_thinking`, `model_options`, and `output_condition` + `error_mapping`.
    - **REST Reactors (`RESTReactorSet`):** Declarative HTTP webhook dispatch using `secret('KEY')` headers.
+   - **Unified Reactor Profiling (1.0.15+):** All three reactor consoles share `GET /console/profile/reactors` (CLI parity: `bindu-studio reactors profile` / `<cel|semantic-ai|rest>-reactor profile`).
    - **BPR Plugins:** External Go processes (pure Go stdlib + `bindunet/sdk`) communicating strictly via framed JSON over `stdin/stdout`.
 3. **Operations (Mesh & Vault Fabric):** `mesh.json` topology, OTA desired-state snapshots, AES-256-GCM encrypted secrets vault (`accessControlConfig.brs`), and sovereign SQLite WAL ledger (`v_messages`).
 
@@ -55,11 +56,12 @@ Bindu (version **1.0.10+**) is a deterministic, event-driven Semantic Event Proc
 - **Web BFF / Backend Services:** Use `client-sdk/` (zero-dependency Node.js `BinduClient.js` or Python `BinduClient` / `AsyncBinduClient` with `requestReply()` / `request_reply()` isolating by `$correlation_id` / `case_id`), support `--public-readonly`, strict CSP (`script-src 'self'`), and SRI SHA-384 hashes.
 - **Mobile/Handheld:** Never embed `bindu-node` on Android/iOS; connect strictly as Leaf Clients over MQTT TLS/mTLS.
 
-## 5. MCP Server (`bindu-mcp-plugin`, Bindu 1.0.10+)
+## 5. MCP Server (`bindu-mcp-plugin`, Bindu 1.0.10+ / 1.0.12 `MCPServerSet` / 1.0.15 Observability)
 
 - **Root-Only System BPR Plugin (`allowedRoles: ["root"]`):** Conditionally spawned by `bindu-root` when `mcp_server.enabled: true` in `binduConfig.json` (disabled by default; never runs on `bindu-node`).
+- **Host vs. Semantic Split (1.0.12+):** `binduConfig.json` (`bindu-studio system-config mcp-server`) holds host/network/TLS/client-key settings only; semantic contracts (`resources`, `tools`, `subscriptions`) are managed declaratively as `MCPServerSet` artifacts via `bindu-studio mcp-server` (hot-reloads `bindu-mcp-plugin` without restarting `bindu-root`).
 - **Dual Mode:**
-  - **Runtime (Streamable HTTP + HTTPS + EdDSA JWT):** Exposes bounded `v_messages` Resources (`LIMIT <= 100`, wrapped in `untrusted_physical_data` against indirect prompt injection), read-only query tools, and CEL-guarded proposal tools (`MCPIntentProposal` -> `CELReactor` -> `MCPActionVerdict` [`accepted | clamped | rejected`] or `ErrorEvent` with `$correlation_id` & `idempotency_key` deduplication).
-  - **Design-Time (`--mcp-stdio`):** Exposes offline `bindu-studio` validators (`validate_message_types`, `cel_reactor_validate`, `cel_reactor_dry_run`, `semantic_reactor_dry_run`, `solution_validate`) and `bindu://docs/BINDU.md` to AI coding assistants without starting `bindu-root`.
+  - **Runtime (Streamable HTTP + HTTPS + EdDSA JWT):** Exposes bounded `v_messages` Resources (`LIMIT <= 100`, wrapped in `untrusted_physical_data` against indirect prompt injection), read-only query tools (`query_recent_events`, `list_error_events`, `explain_correlation`), **1.0.15+ observability/audit tools** (`get_reactor_profile`, `run_doctor_benchmark`, `get_solution_doctor`, `run_advisor`, `run_iso_audit` — enriched with `/api/v1/debug/execution` when `BINDU_ROOT_URL` / `BINDU_QUERY_API_URL` and auth are configured), and CEL-guarded proposal tools (`MCPIntentProposal` -> `CELReactor` -> `MCPActionVerdict` [`accepted | clamped | rejected`] or `ErrorEvent` with `$correlation_id` & `idempotency_key` deduplication).
+  - **Design-Time (`--mcp-stdio`):** Exposes offline `bindu-studio` validators & audits (`validate_message_types`, `cel_reactor_validate`, `cel_reactor_dry_run`, `semantic_reactor_dry_run`, `solution_validate`, `run_advisor`, `run_iso_audit`) and `bindu://docs/BINDU.md` to AI coding assistants without starting `bindu-root`.
 - **Security Boundary:** Never accesses SQLite directly (uses `ctx.QueryReadOnly`); never reuses internal mesh CA (`runtime/tls/ca.crt`) as external `tls.client_ca_file`; opt-in `subscriptions` (`MCPResourceSignal`) consume only terminal post-CEL `MessageType` signals.
-- **Reference Tutorial:** `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.10/public/console/docs/mcp-server/tutorial-guide.md` (includes `simulate_mcp_agent.go` for Ollama/mock hosts).
+- **Reference Tutorial:** `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.15/public/console/docs/mcp-server/tutorial-guide.md` (includes `simulate_mcp_agent.go` for Ollama/mock hosts).
