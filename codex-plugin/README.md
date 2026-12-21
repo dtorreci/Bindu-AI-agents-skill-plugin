@@ -1,12 +1,12 @@
 # Bindu Sovereign AI Fabric — OpenAI Codex CLI (`codex`) Plugin
 
-Plugin e instrucciones para **OpenAI Codex CLI** orientados a diseñar, validar y depurar soluciones MAS, plugins BPR e integraciones MCP sobre **Bindu (Sovereign AI Fabric 1.0.15+)** / compatible desde **1.0.10+**.
+Plugin e instrucciones para **OpenAI Codex CLI** orientados a diseñar, validar y depurar soluciones MAS, plugins BPR e integraciones MCP sobre **Bindu (Sovereign AI Fabric 1.0.16+)** / compatible desde **1.0.10+**.
 
 ## Structure
 
-- `.codex-plugin/plugin.json`: Manifiesto del plugin para Codex (`bindu-sovereign-ai-fabric`, v`1.0.15`).
+- `.codex-plugin/plugin.json`: Manifiesto del plugin para Codex (`bindu-sovereign-ai-fabric`, v`1.0.16`).
 - `AGENTS.md`: Invariantes de Bindu (solo mecanismos oficiales sin acceso directo a SQLite, *"AI Perceives. Math Acts."*, Go stdlib + `bindunet/sdk`, retención acotada, SQL eficiente, Zero-Plaintext Wire Guarantee e invariantes MCP).
-- `skills/bindu-architecture/SKILL.md`: Arquitectura de 3 capas, contrato de cláusulas de Horn, reactores (sharding `$producer` y profiling unificado en 1.0.15+), plugins BPR, servidor MCP (`bindu-mcp-plugin`, `MCPServerSet` y herramientas de observabilidad/auditoría) y rutas locales a la documentación/SDK de Bindu 1.0.15 (`client-sdk/` Node.js + Python).
+- `skills/bindu-architecture/SKILL.md`: Arquitectura de 3 capas, límite one-MAS-per-deployment y checklist multi-instancia (1.0.16+), contrato de cláusulas de Horn, reactores (sharding `$producer` y profiling unificado en 1.0.15+), plugins BPR, servidor MCP (`bindu-mcp-plugin`, `MCPServerSet` singleton y herramientas de observabilidad/auditoría) y rutas locales a la documentación/SDK de Bindu 1.0.16 (`client-sdk/` Node.js + Python).
 - `skills/bindu-preflight/SKILL.md`: Validación offline (`--dry-run`, `mcp-server validate`, validadores MCP/Studio), `reactors advise`, `reactors profile`, `system-config execution advise`, `go test -race ./...`, `solution doctor`, `security audit`, `iso audit`, chequeos `mcp_server` y diagnóstico SQL.
 - `skills/bindu-cli-and-debug/SKILL.md`: Runbook de `bindu-studio`, `reactors profile`, `system-config execution advise`, `mcp-server`, `system-config mcp-server`, triage MCP y `POST /api/v1/messages/sql`.
 

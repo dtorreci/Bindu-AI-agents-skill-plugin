@@ -8,7 +8,7 @@ description: >-
 
 # Bindu CLI & Diagnostics Runbook
 
-Use this workflow to inspect or debug any Bindu 1.0.15+ runtime safely through official mechanisms.
+Use this workflow to inspect or debug any Bindu 1.0.16+ runtime safely through official mechanisms.
 
 ## 1. Check Version, Lifecycle & Mesh Health
 

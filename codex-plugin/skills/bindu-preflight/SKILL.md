@@ -8,7 +8,7 @@ description: >-
 
 # Bindu Preflight & Audit Gate
 
-Run these steps in order before deploying changes to production or marking a task complete in a Bindu (1.0.15+) solution.
+Run these steps in order before deploying changes to production or marking a task complete in a Bindu (1.0.16+) solution.
 
 ## Step 1 — Offline Validation & Dry-Run
 
