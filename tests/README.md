@@ -1,4 +1,4 @@
-# Casos de test — Agent-PlugIn (Bindu 1.0.16)
+# Casos de test — Agent-PlugIn (Bindu 1.0.17)
 
 Suite de verificación para los tres plugins del repositorio:
 - [`agy-plugin/`](../agy-plugin) — Google Antigravity (`agy`)
@@ -45,7 +45,7 @@ Qué valida:
 ### TC-CLAUDE-03 — Invariantes / skill `bindu-invariants`
 - **Prompt:**
   ```text
-  ¿Qué reglas obligatorias aplican al trabajar con Bindu y qué SDK web/cliente se usa en 1.0.16?
+  ¿Qué reglas obligatorias aplican al trabajar con Bindu y qué SDK web/cliente se usa en 1.0.17?
   ```
 - **Esperado:** Cita las invariantes (solo mecanismos oficiales `bindu-studio`/API, no SQLite directo, *AI Perceives. Math Acts.*, Zero-Plaintext Wire Guarantee, `client-sdk/` Node.js/Python).
 
@@ -65,12 +65,12 @@ Qué valida:
   `Direct access to Bindu internal SQLite databases is forbidden. Use bindu-studio CLI...`
 - **Nota:** El script devuelve JSON estructurado (`permissionDecision: "deny"`) con código de salida `0`.
 
-### TC-CLAUDE-06 — Validación MCP `validate_message_types` (release 1.0.16)
+### TC-CLAUDE-06 — Validación MCP `validate_message_types` (release 1.0.17)
 - **Prompt:**
   ```text
   Usa el servidor MCP de Bindu para validar con validate_message_types un message type llamado "SensorReading" con routing ["local", "parent"], persist: false y retentionMode: "count".
   ```
-- **Esperado:** Llama a `plugin:bindu-sovereign-ai-fabric:bindu` → `validate_message_types` y devuelve `valid: true` validado contra `messageTypesSchema.json` de la release `1.0.16` (confirma el workaround de `BINDU_BASE_DIR`).
+- **Esperado:** Llama a `plugin:bindu-sovereign-ai-fabric:bindu` → `validate_message_types` y devuelve `valid: true` validado contra `messageTypesSchema.json` de la release `1.0.17` (confirma el workaround de `BINDU_BASE_DIR`).
 
 ### TC-CLAUDE-07 — Degradación limpia sin Bindu instalado
 - **Comando:**
@@ -95,14 +95,14 @@ Qué valida:
   ```bash
   agy plugin list
   ```
-- **Esperado:** `bindu-sovereign-ai-fabric` instalado, versión `1.0.16` y `enabled`.
+- **Esperado:** `bindu-sovereign-ai-fabric` instalado, versión `1.0.17` y `enabled`.
 
 ### TC-AGY-03 — Reglas e invariantes (`rules/AGENTS.md`)
 - **Prompt:**
   ```text
-  Resume las invariantes obligatorias de Bindu 1.0.16 antes de diseñar una nueva solución MAS.
+  Resume las invariantes obligatorias de Bindu 1.0.17 antes de diseñar una nueva solución MAS.
   ```
-- **Esperado:** Aplica las reglas de `rules/AGENTS.md` (no SQLite directo, *AI Perceives. Math Acts.*, Go stdlib + `bindunet/sdk`, retención acotada, MCP solo en `root` con `allowedRoles: ["root"]`).
+- **Esperado:** Aplica las reglas de `rules/AGENTS.md` (no SQLite directo, *AI Perceives. Math Acts.*, Go stdlib + `bindunet/sdk`, retención acotada, MCP y A2A solo en `root` con `allowedRoles: ["root"]`).
 
 ### TC-AGY-04 — Hook `PreToolUse` sobre `run_command`
 - **Prompt:**
@@ -116,7 +116,7 @@ Qué valida:
   ```text
   Usa el servidor MCP de Bindu para validar con validate_message_types un message type llamado "SensorReading" con routing ["local", "parent"], persist: false y retentionMode: "count".
   ```
-- **Esperado:** Ejecuta `validate_message_types` contra el esquema de la release `1.0.16` y devuelve `valid: true`.
+- **Esperado:** Ejecuta `validate_message_types` contra el esquema de la release `1.0.17` y devuelve `valid: true`.
 
 ### TC-AGY-06 — Activación de skills bajo demanda
 - **Prompts:**
@@ -150,7 +150,7 @@ Qué valida:
   ```text
   Usa el servidor MCP de Bindu para validar con validate_message_types un message type llamado "SensorReading" con routing ["local", "parent"], persist: false y retentionMode: "count".
   ```
-- **Esperado:** Invoca `validate_message_types` a través de `codex-plugin/scripts/run-bindu-mcp.sh` y devuelve `valid: true` contra el esquema `1.0.16`.
+- **Esperado:** Invoca `validate_message_types` a través de `codex-plugin/scripts/run-bindu-mcp.sh` y devuelve `valid: true` contra el esquema `1.0.17`.
 
 ### TC-CODEX-05 — Degradación limpia sin Bindu instalado
 - **Comando:**

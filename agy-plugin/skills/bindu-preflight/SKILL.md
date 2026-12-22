@@ -2,13 +2,14 @@
 name: bindu-preflight
 description: >-
   Runs pre-deployment validation and conformance audits for Bindu (Sovereign AI
-  Fabric) solutions: isolated --dry-run sandbox, Go -race tests, security audit,
-  iso audit, solution doctor, and volume/lag diagnostics via the SQL API.
+  Fabric) solutions: isolated --dry-run sandbox, Go -race tests, MCP/A2A config
+  and contract checks (mcp-server, a2a-gateway), security audit, iso audit,
+  solution doctor, and volume/lag diagnostics via the SQL API.
 ---
 
 # Bindu Preflight & Audit Gate
 
-Run these steps in order before deploying changes to production or marking a task complete in a Bindu (1.0.16+) solution.
+Run these steps in order before deploying changes to production or marking a task complete in a Bindu (1.0.17+) solution.
 
 ## Step 1 — Offline Validation & Dry-Run
 
@@ -49,6 +50,12 @@ Verify there are **zero** plaintext secrets in manifests, reactor configs, or wi
 - Any declarative `MCPServerSet` file passes `bindu-studio mcp-server validate --file <file> --message-types ./poc_message_types.json`.
 - `mcp_server.tls.client_ca_file` does **not** reuse internal mesh CA (`runtime/tls/ca.crt`).
 - All `mcp_server.auth.clients` public keys reference vault secrets (`secret:<KEY>`).
+
+If `a2a_gateway.enabled: true` on `root` (1.0.17+), also verify:
+- `bindu-studio system-config validate` passes (no mixed host/semantic fields).
+- Any declarative `A2AGatewaySet` file passes `bindu-studio a2a-gateway validate --file <file> --message-types ./poc_message_types.json` and `push_notifications` is `false` (MVP).
+- `a2a_gateway.tls.client_ca_file` does **not** reuse internal mesh CA (`runtime/tls/ca.crt`).
+- All `a2a_gateway.auth.clients` public keys reference vault secrets (`secret:<KEY>`) and `AgentCard` stays fail-closed (`a2a:card:read`).
 
 ## Step 4 — Volume, Retention & Error Diagnostics (Official SQL API Only)
 

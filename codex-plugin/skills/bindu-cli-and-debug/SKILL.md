@@ -2,13 +2,13 @@
 name: bindu-cli-and-debug
 description: >-
   Use when inspecting, querying, or troubleshooting a Bindu (1.0.10+) node,
-  mesh, plugin, reactor, MCP server, or message flow using bindu-studio and the
+  mesh, plugin, reactor, MCP server, A2A gateway, or message flow using bindu-studio and the
   official REST SQL API without touching internal SQLite files.
 ---
 
 # Bindu CLI & Diagnostics Runbook
 
-Use this workflow to inspect or debug any Bindu 1.0.16+ runtime safely through official mechanisms.
+Use this workflow to inspect or debug any Bindu 1.0.17+ runtime safely through official mechanisms.
 
 ## 1. Check Version, Lifecycle & Mesh Health
 
@@ -92,3 +92,29 @@ For offline design-time validation without `bindu-root`, invoke the bundled laun
 ```bash
 ./scripts/run-bindu-mcp.sh
 ```
+
+## 6. A2A Gateway (`bindu-a2a-plugin`, 1.0.17+)
+
+`bindu-a2a-plugin` is a **root-only** System BPR plugin (`enabled: false` by default). Configure host/TLS/auth/clients via `bindu-studio system-config a2a-gateway` and semantic contracts (`agent_card`, `skills`, `artifacts`, `subscriptions`) via `bindu-studio a2a-gateway` (`A2AGatewaySet`):
+
+```bash
+# Inspect host configuration and authorized A2A callers
+bindu-studio system-config a2a-gateway show
+bindu-studio system-config a2a-gateway clients list
+
+# Validate, dry-run (AgentCard + payload), and inspect active A2AGatewaySet
+bindu-studio a2a-gateway validate --file ./poc_a2a_gateway.json --message-types ./poc_message_types.json
+bindu-studio a2a-gateway dry-run --file ./poc_a2a_gateway.json --message-types ./poc_message_types.json --payload '{"skill_id":"...","proposed_fields":{}}'
+bindu-studio a2a-gateway show --auth user:pass
+bindu-studio a2a-gateway export --out-path ./a2a-gateway-backup.json --auth user:pass
+
+# Validate binduConfig.json after host changes
+bindu-studio system-config validate
+```
+
+Common `ErrorEvent` codes for A2A triage:
+- `A2A_CONFIG_READ_FAILED` / `A2A_CONFIG_INVALID` — check `bindu-studio system-config validate` and `system-config a2a-gateway show` (never reuse `runtime/tls/ca.crt`).
+- `A2A_TLS_INIT_FAILED` — verify `a2a_gateway.tls.*` paths or switch to `--tls-mode auto`.
+- `A2A_SERVER_INIT_FAILED` — unresolved `secret:<KEY>` in `a2a_gateway.auth.clients` or `a2a_gateway_tasks.db` open failure.
+- `A2A_HTTP_SERVE_FAILED` — port collision (`--port`, default `8444`) or unexpected listener termination.
+- `A2A_CONTRACT_REJECTED` — invalid MIME mode, forbidden host keys, or missing message types in `A2AGatewaySet`.

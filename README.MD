@@ -1,6 +1,22 @@
-# Agent-PlugIn — Bindu Sovereign AI Fabric (v1.0.16)
+# Agent-PlugIn — Bindu Sovereign AI Fabric (v1.0.17)
 
-Plugins para asistentes de programación agénticos (**Google Antigravity `agy`**, **Claude CLI `claude`** y **OpenAI Codex CLI `codex`**) orientados a diseñar, validar, depurar y desplegar soluciones MAS, plugins BPR e integraciones MCP sobre **Bindu (Sovereign AI Fabric 1.0.16+)** / compatible desde **1.0.10+**.
+Plugins para asistentes de programación agénticos (**Google Antigravity `agy`**, **Claude CLI `claude`** y **OpenAI Codex CLI `codex`**) orientados a diseñar, validar, depurar y desplegar soluciones MAS, plugins BPR e integraciones **MCP** / **A2A** sobre **Bindu (Sovereign AI Fabric 1.0.17+)** / compatible desde **1.0.10+**.
+
+## Novedades en Bindu 1.0.17 (MCP y A2A)
+
+- **A2A Gateway (`bindu-a2a-plugin`, `root`-only, nuevo en 1.0.17):**
+  - Interoperabilidad horizontal **Agent <-> Agent** basada en `github.com/a2aproject/a2a-go/v2 v2.9.0` (`protocolVersion: "0.3"`), complementaria a MCP (vertical **Agent <-> Tools/Context**).
+  - Dual binding simultáneo: `JSONRPC` (`/a2a`) + `HTTP+JSON` REST (`/a2a/v1`) y streaming SSE acotado (`max_concurrent_global`, `max_sse_streams_per_caller`, `WriteTimeout: 120s` selectivo).
+  - `AgentCard` (`/.well-known/agent-card.json`) *fail-closed* por defecto (exige auth + scope `a2a:card:read`, salvo `none_local_only`).
+  - TaskStore aislado en `runtime/data/a2a_gateway_tasks.db` (sin abrir la BD SQLite core de Bindu) y push webhooks deshabilitados en MVP (`push_notifications: false`).
+  - Separación host/semántica: host/red/TLS/auth en `binduConfig.json` (`bindu-studio system-config a2a-gateway`) vs. contrato hot-reloadable singleton `A2AGatewaySet` (`bindu-studio a2a-gateway` y consola `#a2a-gateway`).
+  - Nuevos contratos de sistema: `A2AGatewaySet`, `A2ATaskRequest`, `A2ATaskVerdict` (`working | input_required | completed | clamped | rejected | failed`) y `A2ATaskSignal`.
+  - Documentación y tutorial incluidos en `releases/1.0.17/public/console/docs/system_a2a_bpr_user_guide.md` y `a2a-gateway/tutorial-guide.md`.
+- **MCP Server (`bindu-mcp-plugin`, `root`-only, 1.0.10+ / 1.0.12 `MCPServerSet` / 1.0.15 Observability / 1.0.16 Single-MAS):**
+  - Dual mode: Runtime Streamable HTTP sobre HTTPS + EdDSA JWT (`mcp_server.enabled: true`) y Design-Time offline (`--mcp-stdio`) con validadores y auditorías (`validate_message_types`, `cel_reactor_validate`, `cel_reactor_dry_run`, `semantic_reactor_dry_run`, `solution_validate`, `run_advisor`, `run_iso_audit`).
+  - `MCPServerSet` singleton en `root` (`routing: ["local"]`, `retentionValue: 1`) y herramientas de observabilidad/auditoría (`get_reactor_profile`, `run_doctor_benchmark`, `get_solution_doctor`, `run_advisor`, `run_iso_audit`).
+  - En producción, cada solución MAS con distinto límite de seguridad corre en su propio `bindu-root`; la colaboración cross-MAS ya no es solo roadmap y se articula mediante **`bindu-a2a-plugin`**.
+- **Catálogo de esquemas (`messageTypes`):** `219` tipos validados en `1.0.17` (añadiendo los contratos `A2A*`).
 
 ## Contenido del repositorio
 
@@ -13,12 +29,12 @@ Agent-PlugIn/
 ```
 
 Los tres plugins incluyen:
-- **Reglas / invariantes** (`rules/AGENTS.md` en `agy`, `CLAUDE.md` en `claude`, `AGENTS.md` en `codex`): separación en 3 capas (`Semantics -> Runtime -> Operations`), tesis *"AI Perceives. Math Acts."* (cláusulas de Horn `CEL -> AI -> CEL`), Go stdlib + `bindunet/sdk`, retención acotada, consultas SQL eficientes, Zero-Plaintext Wire Guarantee, invariantes de seguridad MCP y prohibición de acceso directo a SQLite.
+- **Reglas / invariantes** (`rules/AGENTS.md` en `agy`, `skills/bindu-invariants/SKILL.md` en `claude`, `AGENTS.md` en `codex`): separación en 3 capas (`Semantics -> Runtime -> Operations`), tesis *"AI Perceives. Math Acts."* (cláusulas de Horn `CEL -> AI -> CEL`), Go stdlib + `bindunet/sdk`, retención acotada, consultas SQL eficientes, Zero-Plaintext Wire Guarantee, invariantes de seguridad MCP/A2A y prohibición de acceso directo a SQLite.
 - **Servidor MCP design-time (`bindu-mcp-plugin --mcp-stdio`)**: incluido de forma nativa en `agy-plugin/mcp_config.json` y `claude-plugin/.mcp.json` (y documentado para `~/.codex/config.toml` en Codex). Expone validadores y auditorías offline de `bindu-studio` (`validate_message_types`, `cel_reactor_validate`, `cel_reactor_dry_run`, `semantic_reactor_dry_run`, `solution_validate`, `run_advisor`, `run_iso_audit`) y el recurso `bindu://docs/BINDU.md` sin necesidad de arrancar `bindu-root`.
 - **3 Skills bajo demanda**:
-  - `bindu-architecture`: arquitectura de Bindu 1.0.16+ (límite **one-MAS-per-deployment**, `MCPServerSet` singleton en `root` y checklist multi-instancia), reactores CEL/AI/REST (sharding `$producer` y profiling unificado), plugins BPR, servidor MCP (`bindu-mcp-plugin` con `MCPServerSet` y herramientas de observabilidad), clientes web/móvil (`client-sdk/` Node.js y Python) y rutas a la documentación y SDK locales (`~/.bindu/root/releases/1.0.16/`).
-  - `bindu-preflight`: gate de validación previa al despliegue (`--dry-run`, `mcp-server validate`, `reactors advise`, `reactors profile`, `system-config execution advise`, validadores MCP/Studio, `go test -race ./...`, `solution doctor`, `security audit`, `iso audit`, revisión de `mcp_server` y diagnóstico SQL).
-  - `bindu-cli-and-debug`: runbook operativo con `bindu-studio`, `reactors profile`, `system-config execution advise`, `mcp-server`, `system-config mcp-server` y `POST /api/v1/messages/sql`.
+  - `bindu-architecture`: arquitectura de Bindu 1.0.17+ (límite **one-MAS-per-deployment**, `MCPServerSet` y `A2AGatewaySet` singleton en `root`, matriz MCP vs. A2A y checklist multi-instancia), reactores CEL/AI/REST (sharding `$producer` y profiling unificado), plugins BPR, servidores MCP (`bindu-mcp-plugin`) y A2A (`bindu-a2a-plugin`), clientes web/móvil (`client-sdk/` Node.js y Python) y rutas a la documentación y SDK locales (`~/.bindu/root/releases/1.0.17/`).
+  - `bindu-preflight`: gate de validación previa al despliegue (`--dry-run`, `mcp-server validate`, `a2a-gateway validate`, `reactors advise`, `reactors profile`, `system-config execution advise`, validadores MCP/Studio, `go test -race ./...`, `solution doctor`, `security audit`, `iso audit`, revisión de `mcp_server` / `a2a_gateway` y diagnóstico SQL).
+  - `bindu-cli-and-debug`: runbook operativo con `bindu-studio`, `reactors profile`, `system-config execution advise`, `mcp-server`, `system-config mcp-server`, `a2a-gateway`, `system-config a2a-gateway` y `POST /api/v1/messages/sql`.
 - **Hook `PreToolUse`** (`hooks/guard-bindu-db.sh` en `agy` y `claude`): bloquea comandos que intenten usar `sqlite3` o leer directamente `~/.bindu/**/runtime/data/*.db` / `bindu_messages.db`.
 
 ---
