@@ -8,7 +8,7 @@ description: >-
 
 # Bindu CLI & Diagnostics Runbook
 
-Use this workflow to inspect or debug any Bindu 1.0.17+ runtime safely through official mechanisms.
+Use this workflow to inspect or debug any Bindu 1.0.19+ runtime safely through official mechanisms.
 
 ## 1. Check Version, Lifecycle & Mesh Health
 
@@ -116,5 +116,5 @@ Common `ErrorEvent` codes for A2A triage:
 - `A2A_CONFIG_READ_FAILED` / `A2A_CONFIG_INVALID` — check `bindu-studio system-config validate` and `system-config a2a-gateway show` (never reuse `runtime/tls/ca.crt`).
 - `A2A_TLS_INIT_FAILED` — verify `a2a_gateway.tls.*` paths or switch to `--tls-mode auto`.
 - `A2A_SERVER_INIT_FAILED` — unresolved `secret:<KEY>` in `a2a_gateway.auth.clients` or `a2a_gateway_tasks.db` open failure.
-- `A2A_HTTP_SERVE_FAILED` — port collision (`--port`, default `8444`) or unexpected listener termination.
+- `A2A_HTTP_SERVE_FAILED` — port collision (`--port`, default `8447`) or unexpected listener termination.
 - `A2A_CONTRACT_REJECTED` — invalid MIME mode, forbidden host keys, or missing message types in `A2AGatewaySet`.

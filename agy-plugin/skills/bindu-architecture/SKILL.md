@@ -8,13 +8,13 @@ description: >-
 
 # Bindu (Sovereign AI Fabric) — Architecture & Authoring Guide
 
-Bindu (version **1.0.17+**) is a deterministic, event-driven Semantic Event Processing Network (SEPN) for industrial and edge Multi-Agent Systems (MAS).
+Bindu (version **1.0.19+**) is a deterministic, event-driven Semantic Event Processing Network (SEPN) for industrial and edge Multi-Agent Systems (MAS).
 
-> **Local Reference Docs & SDK (Bindu 1.0.17):**
+> **Local Reference Docs & SDK (Bindu 1.0.19):**
 > - Default root: `${BINDU_ROOT:-~/.bindu/root}` (also check `/opt/bindu/root` or `BINDU_HOME` if not installed under `$HOME`)
-> - Docs corpus: `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.17/public/console/docs/` (start with `BINDU.md`, `llms.txt`, `What Bindu Means to an AI Agent.md`, `system_mcp_bpr_user_guide.md`, `system_a2a_bpr_user_guide.md`; remote fallback if no local install: `https://bindu-net.web.app/llms-full.txt`; Endogenous Observability white paper: `https://bindu-net.web.app/endogenous-observability/`)
-> - Go SDK: `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.17/sdk/`
-> - Leaf Client SDKs (Node.js & Python): `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.17/public/console/docs/client-sdk/` (`BinduClient.js` / `BinduClient` & `AsyncBinduClient` with `requestReply()` / `request_reply()` for multi-user isolation)
+> - Docs corpus: `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.19/public/console/docs/` (start with `BINDU.md`, `llms.txt`, `What Bindu Means to an AI Agent.md`, `system_mcp_bpr_user_guide.md`, `system_a2a_bpr_user_guide.md`; remote fallback if no local install: `https://bindu-net.web.app/llms-full.txt`; Endogenous Observability white paper: `https://bindu-net.web.app/endogenous-observability/`)
+> - Go SDK: `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.19/sdk/`
+> - Leaf Client SDKs (Node.js & Python): `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.19/public/console/docs/client-sdk/` (`BinduClient.js` / `BinduClient` & `AsyncBinduClient` with `requestReply()` / `request_reply()` for multi-user isolation)
 
 ## 1. The 3-Layer Separation (`Semantics -> Runtime -> Operations`)
 
@@ -64,21 +64,21 @@ Bindu (version **1.0.17+**) is a deterministic, event-driven Semantic Event Proc
   - **Runtime (Streamable HTTP + HTTPS + EdDSA JWT):** Exposes bounded `v_messages` Resources (`LIMIT <= 100`, wrapped in `untrusted_physical_data` against indirect prompt injection), read-only query tools (`query_recent_events`, `list_error_events`, `explain_correlation`), **1.0.15+ observability/audit tools** (`get_reactor_profile`, `run_doctor_benchmark`, `get_solution_doctor`, `run_advisor`, `run_iso_audit` — enriched with `/api/v1/debug/execution` when `BINDU_ROOT_URL` / `BINDU_QUERY_API_URL` and auth are configured), and CEL-guarded proposal tools (`MCPIntentProposal` -> `CELReactor` -> `MCPActionVerdict` [`accepted | clamped | rejected`] or `ErrorEvent` with `$correlation_id` & `idempotency_key` deduplication).
   - **Design-Time (`--mcp-stdio`):** Exposes offline `bindu-studio` validators & audits (`validate_message_types`, `cel_reactor_validate`, `cel_reactor_dry_run`, `semantic_reactor_dry_run`, `solution_validate`, `run_advisor`, `run_iso_audit`) and `bindu://docs/BINDU.md` to AI coding assistants without starting `bindu-root`.
 - **Security Boundary:** Never accesses SQLite directly (uses `ctx.QueryReadOnly`); never reuses internal mesh CA (`runtime/tls/ca.crt`) as external `tls.client_ca_file`; opt-in `subscriptions` (`MCPResourceSignal`) consume only terminal post-CEL `MessageType` signals.
-- **Single-MAS Production Boundary & Singleton MCP (1.0.16+):** `bindu-root` and `bindu-mcp-plugin` follow a **one-MAS-per-deployment** production model. `MCPServerSet` is a **root-only singleton** (`routing: ["local"]`, `retentionMode: "count"`, `retentionValue: 1`), not a multi-tenant registry. Running multiple MAS solutions on one `bindu-root` is only for dev/prototyping in trusted environments (generic read queries over `v_messages` remain shared). In production, isolate distinct security/compliance boundaries in separate `bindu-root` instances (distinct `--prefix`, `--service-name`, `backup.destinationDir`, `bindu_server.producer_id`, CA trust, and non-overlapping ports across `binduConfig.json` [`console`, `console_ws`, `studio`, `mcp_server`, `a2a_gateway`] and `mesh.json` [`rest_query`, `mesh_mqtt`, `mqtt_integration`, `ws_integration`]). Cross-MAS collaboration is implemented via the **Agent2Agent (`bindu-a2a-plugin`) gateway** (1.0.17+).
-- **Reference Tutorial:** `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.17/public/console/docs/mcp-server/tutorial-guide.md` (includes `simulate_mcp_agent.go` for Ollama/mock hosts).
+- **Single-MAS Production Boundary & Singleton MCP (1.0.16+):** `bindu-root` and `bindu-mcp-plugin` follow a **one-MAS-per-deployment** production model. `MCPServerSet` is a **root-only singleton** (`routing: ["local"]`, `retentionMode: "count"`, `retentionValue: 1`), not a multi-tenant registry. Running multiple MAS solutions on one `bindu-root` is only for dev/prototyping in trusted environments (generic read queries over `v_messages` remain shared). In production, isolate distinct security/compliance boundaries in separate `bindu-root` instances (distinct `--prefix`, `--service-name`, `backup.destinationDir`, `bindu_server.producer_id`, CA trust, and non-overlapping ports across `binduConfig.json` [`console`, `console_ws`, `studio`, `mcp_server`, `a2a_gateway`] and `mesh.json` [`rest_query`, `mesh_mqtt`, `mqtt_integration`, `ws_integration`]). Cross-MAS collaboration is implemented via the **Agent2Agent (`bindu-a2a-plugin`) gateway** (1.0.19+).
+- **Reference Tutorial:** `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.19/public/console/docs/mcp-server/tutorial-guide.md` (includes `simulate_mcp_agent.go` for Ollama/mock hosts).
 
-## 6. A2A Gateway (`bindu-a2a-plugin`, Bindu 1.0.17+)
+## 6. A2A Gateway (`bindu-a2a-plugin`, Bindu 1.0.19+)
 
 - **Complementary Protocol Boundary:**
   - **MCP (`bindu-mcp-plugin`):** Vertical **Agent <-> Tools/Context** (`MCPServerSet`, `MCPIntentProposal`, `MCPActionVerdict`, `MCPResourceSignal`).
   - **A2A (`bindu-a2a-plugin`):** Horizontal **Agent <-> Agent** across peer MAS clusters/orchestrators such as Google ADK or LangGraph (`A2AGatewaySet`, `A2ATaskRequest`, `A2ATaskVerdict`, `A2ATaskSignal`).
 - **Root-Only System BPR Plugin (`allowedRoles: ["root"]`):** Conditionally spawned by `bindu-root` when `a2a_gateway.enabled: true` in `binduConfig.json` (disabled by default; excluded/pruned on `bindu-node`).
-- **Protocol & Runtime (`a2a-go/v2 v2.9.0`, `protocolVersion: "0.3"`):**
+- **Protocol & Runtime (`a2a-go/v2 v2.9.0`, `A2A-Version: 1.0`):**
   - Dual bindings on one authenticated TLS listener: `JSONRPC` (default `endpoint_path: "/a2a"`) and `HTTP+JSON` REST (default `rest_base_path: "/a2a/v1"`).
   - **Fail-Closed `AgentCard`** (`GET /.well-known/agent-card.json` & `/.well-known/agent.json`): requires auth + `a2a:card:read` scope in every `auth.mode` except `none_local_only`.
   - **Task Lifecycle & SSE Streaming:** `message/send`, `tasks/get`, `tasks/cancel`, `message/stream`, `tasks/subscribe` (`submitted -> working -> input-required | completed | rejected | failed | canceled`; `clamped` maps to `completed` with `"verdict": "clamped"`). Bounded SSE concurrency with selective `WriteTimeout: 120s` clearing.
   - **Isolated TaskStore & MVP Bounds:** State, history, and `(caller_id, idempotency_key)` deduplication live in `runtime/data/a2a_gateway_tasks.db` (never opens Bindu's core DB). `FilePart` supports `inline_small_only`; push notification webhooks are strictly disabled (`push_notifications: false`).
 - **Host vs. Semantic Split:**
-  - **Host (`binduConfig.json` via `bindu-studio system-config a2a-gateway`):** `enabled`, `bind`, `port` (`8444`), `endpoint_path`, `rest_base_path`, `public_url`, `tls` (never reuse `runtime/tls/ca.crt`), `allowed_origins`, `auth` (`eddsa_jwt` / `mtls_or_signed` / `none_local_only`, `clients[]` referencing vault secrets), `execution`.
+  - **Host (`binduConfig.json` via `bindu-studio system-config a2a-gateway`):** `enabled`, `bind`, `port` (`8447`), `endpoint_path`, `rest_base_path`, `public_url`, `tls` (never reuse `runtime/tls/ca.crt`), `allowed_origins`, `auth` (`eddsa_jwt` / `mtls_or_signed` / `none_local_only`, `clients[]` referencing vault secrets), `execution`.
   - **Semantic Contract (singleton `A2AGatewaySet` via `bindu-studio a2a-gateway` or `#a2a-gateway`):** `agent_card`, `skills[]`, `artifacts` (`max_payload_bytes`, `include_lineage_meta`, `untrusted_wrapper`, `media_mode`), and post-CEL `subscriptions` (live hot-reload without restarting `bindu-root`).
-- **Reference Docs & Tutorial:** `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.17/public/console/docs/system_a2a_bpr_user_guide.md` and `a2a-gateway/tutorial-guide.md` (includes `simulate_a2a_client.sh`).
+- **Reference Docs & Tutorial:** `${BINDU_ROOT:-~/.bindu/root}/releases/1.0.19/public/console/docs/system_a2a_bpr_user_guide.md` and `a2a-gateway/tutorial-guide.md` (includes `simulate_a2a_client.sh`).
